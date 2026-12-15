@@ -287,6 +287,15 @@ test("template literal unsupported args", () => {
   z.templateLiteral([z.string().toUpperCase()]);
 });
 
+test("template literal regex preserves an escaped trailing dollar", () => {
+  const currency = z.templateLiteral([z.string().regex(/^a\$/), z.string()]);
+  expect(currency.parse("a$tail")).toBe("a$tail");
+  expect("a$tail").toMatch(new RegExp(z.toJSONSchema(currency).pattern!));
+
+  const path = z.templateLiteral([z.string().regex(/^a\\$/), "tail"]);
+  expect(path.parse("a\\tail")).toBe("a\\tail");
+});
+
 test("template literal parsing - success - basic cases", () => {
   expect(() => z.templateLiteral([]).parse(7)).toThrow();
 
